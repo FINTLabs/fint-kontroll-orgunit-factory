@@ -39,7 +39,7 @@ jobs:
           tags: type=sha,enable=true,priority=100,prefix=shaF-,suffix=,format=short
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           push: true
@@ -77,14 +77,14 @@ jobs:
         uses: actions/checkout@v7.0.0
 
       - name: Get environment
-        uses: actions/github-script@v8
+        uses: actions/github-script@v8.0.0
         id: environment
         with:
           script: return '${{ matrix.cluster }}'.split('-')[1]
           result-encoding: string
 
       - name: Get resource group name
-        uses: actions/github-script@v8
+        uses: actions/github-script@v8.0.0
         id: resource-group
         with:
           script: return 'rg-aks-${{ steps.environment.outputs.result }}'
@@ -92,12 +92,12 @@ jobs:
 
       - name: Bake manifests with Kustomize
         id: bake
-        uses: azure/k8s-bake@v4
+        uses: azure/k8s-bake@v4.1.1
         with:
           renderEngine: 'kustomize'
           kustomizationPath: 'kustomize/overlays/${{ steps.environment.outputs.result }}/${{ matrix.org }}'
 
-      - uses: azure/login@v3
+      - uses: azure/login@v3.1.0
         with:
           creds: "${{ secrets[format('AKS_{0}_FINT_GITHUB', steps.environment.outputs.result)] }}"
 
@@ -106,7 +106,7 @@ jobs:
           kubelogin-version: 'v0.0.32'
 
       - name: Set the target cluster
-        uses: azure/aks-set-context@v4
+        uses: azure/aks-set-context@v4.0.3
         with:
           cluster-name: '${{ matrix.cluster }}'
           resource-group: '${{ steps.resource-group.outputs.result }}'
